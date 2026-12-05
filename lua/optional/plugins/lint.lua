@@ -1,6 +1,6 @@
 -- Linting
 
-vim.pack.add { 'https://github.com/mfussenegger/nvim-lint' }
+vim.pack.add { gh 'mfussenegger/nvim-lint' }
 
 -- Do not register lint autocmds unless the configured linter is available.
 if vim.fn.executable 'markdownlint' ~= 1 then return end

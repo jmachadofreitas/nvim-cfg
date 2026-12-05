@@ -1,0 +1,91 @@
+==============================================================================
+LISTS AND HISTORY                                               *cfg-lists*
+
+Several built-in features keep track of places, edits, and result sets. The
+main difference is the workflow for each one.
+
+Marks
+
+    ma
+    mA
+    'a
+    `a
+    'A
+    `A
+    :marks
+    :delmarks a
+    :MarqueeTelescope
+    :MarqueeClear
+
+  Workflow:
+  set a mark, jump back to it later, then reset or delete it if it is no
+  longer useful.
+
+  Lowercase marks `a-z` stay in the current file.
+  Uppercase marks `A-Z` are global and can jump across files.
+  `:MarqueeTelescope` lists the current marks in Telescope (marquee.nvim).
+  `:MarqueeClear` clears all marks `a-z` and `A-Z`.
+
+Jump list
+
+    <c-o>
+    <c-i>
+    :jumps
+
+  Workflow:
+  navigate normally, then move backward or forward through jump history.
+  Useful after definitions, searches, and large motions.
+
+Change list
+
+    g;
+    g,
+    :changes
+
+  Workflow:
+  edit normally, then move backward or forward through places you changed.
+  Useful when revisiting recent edits.
+
+Quickfix list
+
+    :copen
+    :cnext
+    :cprev
+    :cfirst
+    :clast
+
+  Workflow:
+  fill it with a global command such as `:grep`, `:vimgrep`, or `:make`, then
+  open it and walk the results across files.
+
+Location list
+
+    :lopen
+    :lnext
+    :lprev
+    :lfirst
+    :llast
+
+  Workflow:
+  fill it with window-local results such as diagnostics or `:lgrep`, then walk
+  the results without replacing the global quickfix list.
+
+Project replace with quickfix
+
+    :grep old
+    :copen
+    :cdo %s/old/new/ge | update
+
+  Use quickfix as the file list, then apply the replacement across matches.
+
+Useful built-in help
+
+    :help marks
+    :help :delmarks
+    :help jump-motions
+    :help changelist
+    :help quickfix
+    :help location-list
+    :help :cdo
+
+ vim:tw=78:ts=8:ft=help:norl:

@@ -14,12 +14,30 @@ local function check_version()
   end
 end
 
+-- Keep in sync with "Dependencies" in README.md.
+-- Each entry lists alternative executable names; any one of them is enough.
+local external_reqs = {
+  { 'git' },
+  { 'make' },
+  { 'unzip' },
+  { 'cc', 'gcc', 'clang' },
+  { 'rg' },
+  { 'fd', 'fdfind' },
+}
+
 local function check_external_reqs()
-  for _, exe in ipairs { 'git', 'make', 'unzip', 'rg' } do
-    if vim.fn.executable(exe) == 1 then
-      vim.health.ok(("Found executable: '%s'"):format(exe))
+  for _, names in ipairs(external_reqs) do
+    local found
+    for _, exe in ipairs(names) do
+      if vim.fn.executable(exe) == 1 then
+        found = exe
+        break
+      end
+    end
+    if found then
+      vim.health.ok(("Found executable: '%s'"):format(found))
     else
-      vim.health.warn(("Could not find executable: '%s'"):format(exe))
+      vim.health.warn(("Could not find executable: '%s'"):format(table.concat(names, "' or '")))
     end
   end
 end

@@ -12,3 +12,8 @@ tags
 
 # Operating-system metadata
 .DS_Store
+
+# Local reference copies and drafts (not part of the config)
+init.kickstart.lua
+doc/markers2.md
+doc/marks-nvim-spec.md

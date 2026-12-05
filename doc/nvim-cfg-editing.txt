@@ -1,0 +1,118 @@
+==============================================================================
+EDITING                                                           *cfg-editing*
+
+Built-in editing workflows worth remembering before reaching for a plugin.
+
+Completion menu
+
+    <c-y>
+    <c-space>
+    <c-n> / <c-p>
+    <up> / <down>
+    <c-e>
+    <c-k>
+
+  Accept completion, open docs, move through items, close the menu, and toggle
+  signature help.
+
+Registers
+
+    :registers
+    "ay
+    "ap
+    <c-r>"
+
+  Useful for named yanks, paste, and insert-mode register insertion.
+
+Macros
+
+    qa
+    q
+    @a
+    @@
+
+  Record and replay edit sequences.
+
+Replace in current file
+
+    :%s/old/new/g
+    :%s/old/new/gc
+
+  Use `c` to confirm each replacement.
+
+Replace word under cursor in current file
+
+    :%s/\<<c-r><c-w>\>/<c-r><c-w>/gc
+
+  Starts from the current word and confirms each change.
+
+Build a substitute from the word under cursor
+
+    :%s/<c-r><c-w>/<c-r><c-w>/gc
+    :s/<c-r><c-w>/<c-r><c-w>/gc
+
+  `<c-r><c-w>` inserts the word under the cursor into the command-line. Use
+  this inside `:s` or `:%s` when you want a native Vim replace command that
+  starts from the current word and can still be edited before execution.
+
+Replace across project files
+
+    :grep old
+    :cdo %s/old/new/ge | update
+
+  Fill quickfix first, then apply the change to each matching file.
+
+Kill current buffer
+
+    <c-x>k
+    :bdelete
+    :bd
+
+  `<c-x>k` is an Emacs-like "kill buffer" shortcut in this config. It runs
+  `:confirm bdelete`, so Neovim will ask before deleting a modified buffer.
+
+Refactoring
+
+    grn
+    gra
+    \\
+
+  `grn` runs LSP rename for the symbol under the cursor. Use it for renaming
+  variables, functions, methods, classes, and similar language-level symbols
+  when the active language server supports rename.
+
+  `gra` opens LSP code actions for the current cursor position or visual
+  selection. Depending on the language server, this can include refactors,
+  fixes, import organization, and rewrite actions.
+
+  `\\` opens Oil. Use it for filesystem-level operations such as renaming or
+  moving files and directories. This is not the same as language-aware rename:
+  it changes paths on disk, but it may not update imports or references unless
+  your language tooling handles that separately.
+
+Stage git chunks without leaving Neovim
+
+    <space>hs
+    <space>hr
+    <space>hp
+
+  Use these on the current git hunk under the cursor.
+  `<space>hs` stages that hunk for the next commit.
+  `<space>hr` resets that hunk back to the index version.
+  `<space>hp` previews the hunk in a temporary diff window without changing
+  the file or the index, which is useful when you want to inspect exactly what
+  would be staged or reset before taking action.
+
+Useful built-in help
+
+    :help registers
+    :help q
+    :help macro
+    :help :s
+    :help :cdo
+    :help :grep
+    :help lsp
+    :help vim.lsp.buf.rename
+    :help vim.lsp.buf.code_action
+
+ vim:tw=78:ts=8:ft=help:norl:

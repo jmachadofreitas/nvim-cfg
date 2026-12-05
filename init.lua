@@ -19,8 +19,8 @@ Troubleshooting:
 Navigation notes:
   - Folding:
       za  toggle fold under cursor
-      zj next fold
-      zk previous fold
+      zj  next fold
+      zk  previous fold
       zR  open all folds
       zM  close all folds
 
@@ -137,6 +137,34 @@ do
   --  See `:help hlsearch`
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+  local function close_auxiliary_windows()
+    local closed = false
+
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      local buf = vim.api.nvim_win_get_buf(win)
+      local filetype = vim.bo[buf].filetype
+      local buftype = vim.bo[buf].buftype
+
+      local is_auxiliary = buftype == 'quickfix' -- quickfix and location lists
+        or filetype == 'help' -- :help buffers
+        or filetype == 'man' -- :Man buffers
+        or filetype == 'trouble' -- optional Trouble panel
+
+      if is_auxiliary and #vim.api.nvim_tabpage_list_wins(0) > 1 then
+        vim.api.nvim_win_close(win, true)
+        closed = true
+      end
+    end
+
+    return closed
+  end
+
+  vim.keymap.set('i', '<C-c>', '<Esc>', { desc = 'Exit insert mode' })
+
+  vim.keymap.set('n', '<C-c>', function()
+    if not close_auxiliary_windows() then vim.cmd 'nohlsearch' end
+  end, { desc = 'Close lists/docs or clear search highlight' })
+
   -- Diagnostic Config & Keymaps
   --  See `:help vim.diagnostic.Opts`
   vim.diagnostic.config {
@@ -174,16 +202,16 @@ do
   -- TIP: Disable arrow keys in normal mode
   -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
   -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
-  -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>') vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
+  -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
+  -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
   -- Keybinds to make split navigation easier.
-  --  Use CTRL+<hjkl> to switch between windows
+  --  Use CTRL+<hl> to switch between left/right windows
+  --  (CTRL+<jk> walk the quickfix list, see below; use <C-w>j / <C-w>k for vertical moves)
   --
   --  See `:help wincmd` for a list of all window commands
   vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
   vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-  vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-  vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
   -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
   -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
@@ -197,6 +225,71 @@ do
   vim.keymap.set('n', '<C-x>k', '<cmd>confirm bdelete<CR>', { desc = 'Kill buffer' })
   vim.keymap.set('n', '<C-x><C-s>', '<cmd>wall<CR>', { desc = 'Write all buffers' })
 
+  -- highlights under cursor
+  vim.keymap.set('n', '<leader>ui', vim.show_pos, { desc = 'Inspect Pos' })
+
+  -- leave insert mode (<C-c> is mapped above)
+  vim.keymap.set('i', 'jk', '<Esc>', { desc = 'Exit insert mode' })
+  -- vim.keymap.set("i", "kk", "<Esc>", { desc = "Exit insert mode" } )
+
+  -- move lines
+  vim.keymap.set('n', '<A-j>', '<cmd>m .+1<cr>==', { desc = 'Move down' })
+  vim.keymap.set('n', '<A-k>', '<cmd>m .-2<cr>==', { desc = 'Move up' })
+  vim.keymap.set('i', '<A-j>', '<esc><cmd>m .+1<cr>==gi', { desc = 'Move down' })
+  vim.keymap.set('i', '<A-k>', '<esc><cmd>m .-2<cr>==gi', { desc = 'Move up' })
+  vim.keymap.set('v', '<A-j>', ":m '>+1<cr>gv=gv", { desc = 'Move down' })
+  vim.keymap.set('v', '<A-k>', ":m '<-2<cr>gv=gv", { desc = 'Move up' })
+
+  -- buffers
+  vim.keymap.set('n', '<leader>bl', '<cmd>buffers<cr>', { desc = 'List Buffers' })
+  -- vim.keymap.set('n', '<space>p', '<cmd>bprevious<cr>', { desc = 'Prev buffer' })
+  -- vim.keymap.set('n', '<space>n', '<cmd>bnext<cr>', { desc = 'Next buffer' })
+  vim.keymap.set('n', '[b', '<cmd>bprevious<cr>', { desc = 'Prev buffer' })
+  vim.keymap.set('n', ']b', '<cmd>bnext<cr>', { desc = 'Next buffer' })
+  vim.keymap.set('n', '<leader>bb', '<cmd>e #<cr>', { desc = 'Switch to Other Buffer' })
+  vim.keymap.set('n', '<leader>`', '<cmd>e #<cr>', { desc = 'Switch to Other Buffer' })
+  vim.keymap.set('n', '<leader>bd', '<cmd>bd<cr>', { desc = 'Delete Buffers' })
+  vim.keymap.set('n', '<leader>bn', '<cmd>enew<cr>', { desc = 'New Buffer' })
+
+  -- delete to black hole register
+  vim.keymap.set({ 'n', 'v' }, '<leader>d', [["_d]], { desc = 'Delete to Black-Hole register' })
+
+  -- quickfix list (j = down = next)
+  vim.keymap.set('n', '<leader>xq', '<cmd>copen<cr>', { desc = 'Quickfix List' })
+  vim.keymap.set('n', '<C-j>', '<cmd>cnext<CR>zz', { desc = 'Next quickfix item' })
+  vim.keymap.set('n', '<C-k>', '<cmd>cprev<CR>zz', { desc = 'Previous quickfix item' })
+
+  -- location list (j = down = next)
+  vim.keymap.set('n', '<leader>xl', '<cmd>lopen<cr>', { desc = 'Location List' })
+  vim.keymap.set('n', '<leader>j', '<cmd>lnext<CR>zz', { desc = 'Next location item' })
+  vim.keymap.set('n', '<leader>k', '<cmd>lprev<CR>zz', { desc = 'Previous location item' })
+
+  -- tabs
+  vim.keymap.set('n', '<leader><tab><tab>', '<cmd>tabnew %<cr>', { desc = 'Open current buffer in new Tab' })
+  vim.keymap.set('n', '<leader><tab>n', '<cmd>tabnew<cr>', { desc = 'Open new Tab' })
+  vim.keymap.set('n', '<leader><tab>l', '<cmd>tablast<cr>', { desc = 'Last Tab' })
+  vim.keymap.set('n', '<leader><tab>f', '<cmd>tabfirst<cr>', { desc = 'First Tab' })
+  vim.keymap.set('n', '<leader><tab>]', '<cmd>tabnext<cr>', { desc = 'Next Tab' })
+  vim.keymap.set('n', '<leader><tab>d', '<cmd>tabclose<cr>', { desc = 'Close Tab' })
+  vim.keymap.set('n', '<leader><tab>[', '<cmd>tabprevious<cr>', { desc = 'Previous Tab' })
+
+  -- shortcuts
+  vim.keymap.set('n', '<leader>i', 'gg=G<C-o>', { desc = 'Autoindent file' }) -- autoindent
+  vim.keymap.set('n', '<leader><cr>', '<cmd>source %<cr>', { desc = 'Source current file' })
+  vim.keymap.set('n', '<leader>xx', '<cmd>!chmod +x %<cr>', { desc = 'Make current file executable' })
+
+  -- auto-closing brackets
+  -- vim.keymap.set("i", '"', '""<left>')
+  -- vim.keymap.set("i", "'", "''<left>")
+  vim.keymap.set('i', '(', '()<left>')
+  vim.keymap.set('i', '[', '[]<left>')
+  vim.keymap.set('i', '{', '{}<left>')
+  vim.keymap.set('i', '{<CR>', '{<CR>}<ESC>O')
+  vim.keymap.set('i', '{;<CR>', '{<CR>};<ESC>O')
+
+  -- keywordprg
+  vim.keymap.set('n', '<leader>K', '<cmd>norm! K<cr>', { desc = 'Keywordprg' })
+
   -- [[ Basic Autocommands ]]
   --  See `:help lua-guide-autocommands`
 
@@ -207,6 +300,25 @@ do
     desc = 'Highlight when yanking (copying) text',
     group = vim.api.nvim_create_augroup('cfg-highlight-yank', { clear = true }),
     callback = function() vim.hl.on_yank() end,
+  })
+
+  -- Make prose files comfortable to read and edit without affecting code buffers.
+  vim.api.nvim_create_autocmd('FileType', {
+    desc = 'Enable wrapping and spelling for prose',
+    group = vim.api.nvim_create_augroup('cfg-prose', { clear = true }),
+    pattern = { 'gitcommit', 'markdown', 'text' },
+    callback = function()
+      vim.opt_local.wrap = true
+      vim.opt_local.spell = true
+    end,
+  })
+
+  -- Remove whitespace on save
+  vim.api.nvim_create_autocmd('BufWritePre', {
+    desc = 'Remove whitespace on save',
+    group = vim.api.nvim_create_augroup('cfg-trim-whitespace', { clear = true }),
+    pattern = '*',
+    command = ':%s/\\s\\+$//e',
   })
 
   -- Small maintenance commands for this config.
@@ -262,6 +374,7 @@ do
   --
   -- See `:help vim.pack-events`
   vim.api.nvim_create_autocmd('PackChanged', {
+    group = vim.api.nvim_create_augroup('cfg-pack-build', { clear = true }),
     callback = function(ev)
       local name = ev.data.spec.name
       local kind = ev.data.kind
@@ -311,26 +424,29 @@ require 'config.oil'
 
 -- Auto-load modules in lua/config
 -- require('config.utils').require_all {
---   exclude = { 'utils.lua', 'health.lua' },
+--   exclude = { 'utils.lua' },
 -- }
 
 -- ============================================================
 -- OPTIONALS
 -- optional.plugins.* examples
 -- ============================================================
--- OPTIONALS
+-- {{{ OPTIONALS
 do
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   require 'optional.plugins.debug'
   require 'optional.plugins.lint'
-  require 'optional.plugins.gitsigns' -- adds gitsigns recommended keymaps
-  require 'optional.plugins.lazygit' -- floating LazyGit terminal
-  -- require 'optional.plugins.neogit' -- Magit-style Git interface
-  -- require 'optional.plugins.neo-tree' -- alternative file explorer
+  require 'optional.plugins.lazygit' -- floating LazyGit terminal (<leader>gg)
+  -- require 'optional.plugins.neogit' -- Magit-style Git interface (<leader>gg, replaces lazygit)
+  -- require 'optional.plugins.trouble' -- diagnostics and quickfix panel (overrides <leader>xx/xq/xl)
+  -- require 'optional.plugins.spectre' -- project-wide search and replace
+  -- require 'optional.plugins.neo-tree' -- alternative file explorer (\ shadows oil's \\)
   -- require 'optional.plugins.indent_line'
-  -- require 'optional.plugins.autopairs'
+  -- require 'optional.plugins.autopairs' -- remove the auto-closing bracket keymaps above first
+  require('optional.plugins.c_pair').setup() -- pair C/C++ source files and headers
   require('optional.plugins.marquee').setup() -- better UX around native marks
-end
+  -- require 'optional.plugins.marks_nvim'
+end -- }}}
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: set foldmethod=marker foldlevelstart=99 ts=2 sts=2 sw=2 et:

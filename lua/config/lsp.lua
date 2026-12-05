@@ -111,11 +111,9 @@ do
     pyright = {},
     -- rust_analyzer = {},
     --
-    -- Some languages (like typescript) have entire language plugins that can be useful:
-    --    https://github.com/pmizio/typescript-tools.nvim
-    --
-    -- But for many setups, the LSP (`ts_ls`) will work just fine
-    ts_ls = {},
+    -- TypeScript 7's built-in language server (`tsc --lsp`).
+    -- Not packaged in Mason: install it with `npm install -g typescript` (>= 7).
+    tsc = {},
 
     stylua = {}, -- Used to format Lua code
 
@@ -174,7 +172,9 @@ do
   --    :Mason
   --
   -- You can press `g?` for help in this menu.
-  local ensure_installed = vim.tbl_keys(servers or {})
+  -- Servers that Mason cannot install; they must already be on PATH.
+  local not_in_mason = { tsc = true }
+  local ensure_installed = vim.tbl_filter(function(name) return not not_in_mason[name] end, vim.tbl_keys(servers or {}))
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
     'markdownlint',

@@ -1,0 +1,89 @@
+==============================================================================
+NAVIGATION                                                     *cfg-navigation*
+
+Built-in navigation that replaces a surprising number of plugins.
+
+Open the file under the cursor
+
+    gf
+    gF
+
+  `gf` opens the path under the cursor.
+  `gF` also jumps to a `:line` suffix like `path/to/file:23`.
+
+Find files from the command line
+
+    :find some/file
+    <c-x><c-f>
+
+  In this config `:find` searches recursively under the working directory.
+
+Project search
+
+    <space>sf
+    <space>sg
+    <space>sw
+    <space>sr
+
+  File search, grep, grep current word, and resume last picker.
+
+Search word under cursor
+
+    <space>sw
+
+  Opens a Telescope grep for the word under the cursor. In visual mode it uses
+  the current selection instead.
+
+Native search for word under cursor
+
+    *
+    #
+    g*
+    g#
+    /<c-r><c-w>
+
+  `*` and `#` search forward/backward for the whole word under the cursor.
+  `g*` and `g#` do the same without word boundaries.
+  `/<c-r><c-w>` inserts the word under the cursor into the `/` prompt so you
+  can edit the pattern before running the search.
+
+Config search
+
+    <space>sn
+
+  Search files inside this Neovim config.
+
+Marks
+
+    ma
+    'a
+    `a
+    :marks
+
+  Marks are often enough when the temptation is to install a "jump back here"
+  plugin.
+
+Quickfix and location list
+
+    :copen
+    :cnext
+    :cprev
+    :lopen
+    :lnext
+    :lprev
+
+  In this config `<c-j>`/`<c-k>` walk the quickfix list and
+  `<space>j`/`<space>k` walk the location list (j = next, k = previous).
+
+  Good for grep results, compiler output, diagnostics, and project-wide edits.
+
+Useful built-in help
+
+    :help :find
+    :help marks
+    :help quickfix
+    :help location-list
+    :help alternate-file
+    :help usr_29
+
+ vim:tw=78:ts=8:ft=help:norl:

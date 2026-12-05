@@ -1,0 +1,31 @@
+==============================================================================
+NVIM CFG                                               *nvim-cfg* *cfg* *nvim-cfg.txt*
+
+Short local help for this config.
+
+Help navigation:
+
+  - move to a `|tag|` and press `<c-]>` or `<enter>` to follow it
+  - press `<c-t>` to jump back
+  - use `:help topic` to open a help topic directly
+  - use `<space>sh` to search help tags through Telescope
+
+Start here:
+
+  - |cfg-navigation| for finding files, marks, quickfix, and project search
+  - |cfg-editing| for completion, macros, registers, replace, and refactoring
+  - |cfg-lists| for marks, jump/change history, quickfix, and location list
+
+Maintenance:
+
+  - `:ConfigStatus`
+  - `:ConfigUpdate`
+  - `:checkhealth`
+
+Built-in help worth revisiting:
+
+  - |help|
+  - |lua-guide|
+  - |vim.pack|
+
+ vim:tw=78:ts=8:ft=help:norl:

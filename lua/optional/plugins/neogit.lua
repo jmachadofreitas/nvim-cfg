@@ -1,5 +1,5 @@
 -- Git interface
-vim.pack.add { 'https://github.com/NeogitOrg/neogit' }
+vim.pack.add { gh 'NeogitOrg/neogit' }
 
 -- Git normally reports an untracked-only directory as one entry, so Neogit
 -- cannot stage its children selectively. Override that behavior only for Git
