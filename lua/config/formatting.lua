@@ -28,6 +28,8 @@ do
       --
       -- Conform can also run multiple formatters sequentially
       python = { 'ruff_format' },
+      -- Aligns tables (and tidies lists, emphasis, blank lines); <leader>f only, not on save
+      markdown = { 'prettier' },
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
